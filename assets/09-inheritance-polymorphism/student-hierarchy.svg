@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="420" viewBox="0 0 460 420" role="img" aria-labelledby="title desc">
+  <title id="title">Person, Student и ScholarshipStudent</title>
+  <desc id="desc">ScholarshipStudent публично наследуется от Student, а Student — от Person. У каждого класса показаны собственные закрытые поля. Пустые треугольники направлены к базовым классам.</desc>
+  <defs>
+    <marker id="generalization" markerWidth="20" markerHeight="20" refX="18" refY="10" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L18 10L1 19Z" fill="white" stroke="#444" stroke-width="2"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="#444" stroke-width="2" marker-end="url(#generalization)">
+    <path d="M230 165V105"/>
+    <path d="M230 315V255"/>
+  </g>
+  <g stroke="#444" stroke-width="2">
+    <rect x="45" y="15" width="370" height="90" fill="#f4f6f8"/>
+    <rect x="45" y="165" width="370" height="90" fill="#dceef7"/>
+    <rect x="45" y="315" width="370" height="90" fill="#e3f0df"/>
+    <path d="M45 60H415M45 210H415M45 360H415" fill="none"/>
+  </g>
+  <g fill="#222" font-family="sans-serif" text-anchor="middle">
+    <g font-size="28" font-weight="bold">
+      <text x="230" y="47">Person</text>
+      <text x="230" y="197">Student</text>
+      <text x="230" y="347">ScholarshipStudent</text>
+    </g>
+    <g font-size="24">
+      <text x="230" y="91">− name_, birth_year_</text>
+      <text x="230" y="241">− university_</text>
+      <text x="230" y="391">− grant_</text>
+    </g>
+    <g font-size="22" text-anchor="start">
+      <text x="250" y="142">public</text>
+      <text x="250" y="292">public</text>
+    </g>
+  </g>
+</svg>

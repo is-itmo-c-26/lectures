@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500" viewBox="0 0 1000 500" role="img" aria-labelledby="title desc">
+  <title id="title">Базовые подобъекты внутри Intern</title>
+  <desc id="desc">В одном объекте Intern последовательно показаны два базовых подобъекта. Employee содержит Person с полями name_, birth_year_ и собственное поле salary_. ScholarshipStudent содержит Student и поле grant_. Student содержит второй Person с полями name_, birth_year_ и собственное поле university_. Размеры блоков условны, отступы не показаны.</desc>
+  <g stroke="#444" stroke-width="2">
+    <rect x="200" y="15" width="600" height="475" rx="8" fill="#f4f6f8"/>
+    <rect x="220" y="70" width="560" height="150" rx="8" fill="#e3f0df"/>
+    <rect x="240" y="112" width="520" height="65" rx="8" fill="#dceef7"/>
+    <rect x="220" y="235" width="560" height="235" rx="8" fill="#e3f0df"/>
+    <rect x="240" y="280" width="520" height="145" rx="8" fill="#dceef7"/>
+    <rect x="260" y="323" width="480" height="65" rx="8" fill="#fce8cc"/>
+  </g>
+  <g fill="#222" font-family="sans-serif" font-size="25">
+    <text x="220" y="51" font-weight="bold">Intern</text>
+    <text x="240" y="100" font-weight="bold">Employee</text>
+    <text x="260" y="138" font-weight="bold">Person № 1</text>
+    <text x="260" y="164">name_, birth_year_</text>
+    <text x="240" y="205">salary_</text>
+    <text x="240" y="265" font-weight="bold">ScholarshipStudent</text>
+    <text x="260" y="310" font-weight="bold">Student</text>
+    <text x="280" y="349" font-weight="bold">Person № 2</text>
+    <text x="280" y="375">name_, birth_year_</text>
+    <text x="260" y="412">university_</text>
+    <text x="240" y="454">grant_</text>
+  </g>
+</svg>

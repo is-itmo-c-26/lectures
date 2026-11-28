@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="480" viewBox="0 0 1000 480" role="img" aria-labelledby="title desc">
+  <title id="title">Ромбовидная иерархия классов в нотации UML</title>
+  <desc id="desc">Employee и Student наследуются от Person. ScholarshipStudent наследуется от Student. Intern наследуется от Employee и ScholarshipStudent. Сплошные линии с пустыми треугольниками направлены к базовым классам.</desc>
+  <defs>
+    <marker id="generalization" markerWidth="20" markerHeight="20" refX="18" refY="10" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1 L18 10 L1 19 Z" fill="white" stroke="#444" stroke-width="2"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="#444" stroke-width="2" marker-end="url(#generalization)">
+    <path d="M230 210 V118 H440 V84"/>
+    <path d="M770 150 V118 H560 V84"/>
+    <path d="M770 280 V214"/>
+    <path d="M450 400 V365 H230 V274"/>
+    <path d="M550 400 V365 H770 V344"/>
+  </g>
+  <g fill="#f4f6f8" stroke="#444" stroke-width="2">
+    <rect x="400" y="20" width="200" height="64"/>
+    <rect x="110" y="210" width="240" height="64"/>
+    <rect x="650" y="150" width="240" height="64"/>
+    <rect x="610" y="280" width="320" height="64"/>
+    <rect x="380" y="400" width="240" height="64"/>
+  </g>
+  <g fill="#222" font-family="sans-serif" font-size="26" text-anchor="middle">
+    <text x="500" y="61">Person</text>
+    <text x="230" y="251">Employee</text>
+    <text x="770" y="191">Student</text>
+    <text x="770" y="321">ScholarshipStudent</text>
+    <text x="500" y="441">Intern</text>
+  </g>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="520" viewBox="0 0 500 520" role="img" aria-labelledby="title desc">
+  <title id="title">Один общий Person внутри Intern</title>
+  <desc id="desc">Внутри одного объекта Intern показаны невиртуальные базовые подобъекты Employee и Student и единственный общий виртуальный подобъект Person. Оба пути преобразования ведут к одному Person с id 42. Его инициализирует конструктор Intern. Линии показывают пути преобразования, а не поля-указатели; размеры и расположение блоков условны.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#316b92"/></marker>
+  </defs>
+  <g stroke="#444" stroke-width="2">
+    <rect x="15" y="15" width="470" height="440" rx="8" fill="#f4f6f8"/>
+    <rect x="40" y="75" width="275" height="65" rx="8" fill="#e3f0df"/>
+    <rect x="40" y="165" width="275" height="65" rx="8" fill="#e3f0df"/>
+    <rect x="40" y="300" width="420" height="100" rx="8" fill="#dceef7"/>
+  </g>
+  <g stroke="#316b92" stroke-width="3" fill="none" marker-end="url(#arrow)">
+    <path d="M315 107H420V295"/>
+    <path d="M315 197H365V295"/>
+  </g>
+  <g font-family="sans-serif" fill="#222">
+    <text x="40" y="52" font-size="30" font-weight="bold">Intern</text>
+    <g text-anchor="middle">
+      <text x="177" y="117" font-size="28" font-weight="bold">Employee</text>
+      <text x="177" y="207" font-size="28" font-weight="bold">Student</text>
+      <text x="250" y="336" font-size="28" font-weight="bold">Person — общий</text>
+      <text x="250" y="376" font-size="28">id = 42</text>
+      <text x="250" y="436" font-size="22">Инициализация: Intern → Person(42)</text>
+      <text x="250" y="484" font-size="21">Стрелки — пути преобразования к Person.</text>
+      <text x="250" y="510" font-size="19" fill="#555">Состав объекта; размеры и смещения условны.</text>
+    </g>
+  </g>
+</svg>
