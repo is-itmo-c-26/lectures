@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="440" viewBox="0 0 1120 440" role="img" aria-labelledby="title desc">
+  <title id="title">При срезке копируется только подобъект Person</title>
+  <desc id="desc">Слева исходный ScholarshipStudent: Person с именем Ivan и годом рождения 2007, университет ITMO и стипендия 20000. Справа новый Person с копиями имени и года рождения. Университет и стипендия остаются только в исходном объекте. Ссылка Person обращается к исходному подобъекту, а не к копии. Размеры блоков условны.</desc>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#316b92"/></marker></defs>
+  <g font-family="sans-serif" fill="#222">
+    <text x="50" y="36" font-size="27" font-weight="bold">student: ScholarshipStudent</text>
+    <text x="775" y="36" font-size="27" font-weight="bold">copy: Person</text>
+    <rect x="30" y="60" width="460" height="300" rx="8" fill="#f4f6f8" stroke="#444" stroke-width="2"/>
+    <rect x="50" y="80" width="420" height="145" rx="8" fill="#dceef7" stroke="#444" stroke-width="2"/>
+    <text x="75" y="114" font-size="25" font-weight="bold">Person</text>
+    <text x="75" y="158" font-size="25">name_ = "Ivan"</text>
+    <text x="75" y="197" font-size="25">birth_year_ = 2007</text>
+    <text x="75" y="278" font-size="25">university_ = "ITMO"</text>
+    <text x="75" y="324" font-size="25">grant_ = 20000</text>
+    <rect x="755" y="80" width="335" height="145" rx="8" fill="#dceef7" stroke="#444" stroke-width="2"/>
+    <text x="780" y="114" font-size="25" font-weight="bold">Person</text>
+    <text x="780" y="158" font-size="25">name_ = "Ivan"</text>
+    <text x="780" y="197" font-size="25">birth_year_ = 2007</text>
+    <path d="M475 152H745" fill="none" stroke="#316b92" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="610" y="125" font-size="23" text-anchor="middle">копирование</text>
+    <text x="610" y="199" font-size="22" text-anchor="middle">только Person</text>
+    <text x="920" y="278" font-size="24" text-anchor="middle">Здесь нет university_</text>
+    <text x="920" y="314" font-size="24" text-anchor="middle">и grant_</text>
+    <text x="50" y="414" font-size="24">reference: const Person&amp;</text>
+    <path d="M50 390H15V152H40" fill="none" stroke="#316b92" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+    <text x="610" y="414" font-size="22">Ссылка обращается к исходному объекту</text>
+  </g>
+</svg>

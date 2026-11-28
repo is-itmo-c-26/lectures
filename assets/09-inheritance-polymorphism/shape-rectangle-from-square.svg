@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="390" viewBox="0 0 1000 390" role="img" aria-labelledby="title desc">
+  <title id="title">Неудачная иерархия: Rectangle наследуется от Square</title>
+  <desc id="desc">Circle, Triangle и Square наследуются от Shape. Rectangle наследуется от Square, хотя у произвольного прямоугольника стороны не обязаны быть равны.</desc>
+  <defs><marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L10 6 L1 11 Z" fill="white" stroke="#333"/></marker></defs>
+  <g fill="none" stroke="#444" stroke-width="2">
+    <path d="M140 160V115H500V84" marker-end="url(#arrow)"/>
+    <path d="M440 160V115"/><path d="M810 160V115H500"/>
+    <path d="M810 300V224" marker-end="url(#arrow)"/>
+  </g>
+  <g fill="#f4f6f8" stroke="#444" stroke-width="2">
+    <rect x="400" y="20" width="200" height="64" rx="8"/>
+    <rect x="40" y="160" width="200" height="64" rx="8"/>
+    <rect x="340" y="160" width="200" height="64" rx="8"/>
+    <rect x="700" y="160" width="220" height="64" rx="8" fill="#fce8cc"/>
+    <rect x="700" y="300" width="220" height="64" rx="8" fill="#fce8cc"/>
+  </g>
+  <g fill="#222" font-family="sans-serif" font-size="26" text-anchor="middle">
+    <text x="500" y="61">Shape</text><text x="140" y="201">Circle</text>
+    <text x="440" y="201">Triangle</text><text x="810" y="201">Square</text><text x="810" y="341">Rectangle</text>
+  </g>
+</svg>

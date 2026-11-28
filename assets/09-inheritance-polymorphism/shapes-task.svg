@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="260" viewBox="0 0 1000 260" role="img" aria-labelledby="title desc">
+  <title id="title">Геометрические фигуры</title>
+  <desc id="desc">Круг, треугольник, квадрат и прямоугольник показаны отдельно, без связей наследования.</desc>
+  <g fill="#f4f6f8" stroke="#444" stroke-width="3">
+    <circle cx="140" cy="115" r="60"/>
+    <path d="M380 55 L450 175 H310 Z"/>
+    <rect x="560" y="55" width="120" height="120"/>
+    <rect x="780" y="85" width="160" height="90"/>
+  </g>
+  <g fill="#222" font-family="sans-serif" font-size="26" text-anchor="middle">
+    <text x="140" y="225">Circle</text>
+    <text x="380" y="225">Triangle</text>
+    <text x="620" y="225">Square</text>
+    <text x="860" y="225">Rectangle</text>
+  </g>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="440" viewBox="0 0 1120 440" role="img" aria-labelledby="title desc">
+  <title id="title">Указатели в коллекции: доступ и владение</title>
+  <desc id="desc">Слева массив ILogger* хранит невладеющие указатели на локальные ConsoleLogger и FileLogger. Справа элементы вектора unique_ptr ILogger владеют отдельно созданными ConsoleLogger и FileLogger. Пунктирные стрелки означают только доступ, сплошные — владение. Это схема связей, а не расположения байтов.</desc>
+  <defs>
+    <marker id="borrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#316b92"/></marker>
+    <marker id="own" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#9a641d"/></marker>
+  </defs>
+  <path d="M560 15V420" stroke="#bbb" stroke-width="2" stroke-dasharray="7 7"/>
+  <g font-family="sans-serif" fill="#222" text-anchor="middle">
+    <text x="270" y="40" font-size="27" font-weight="bold">Без владения</text>
+    <text x="850" y="40" font-size="27" font-weight="bold">С владением</text>
+    <text x="270" y="86" font-size="24">ILogger* loggers[]</text>
+    <text x="850" y="86" font-size="23">vector&lt;unique_ptr&lt;ILogger&gt;&gt;</text>
+    <g stroke="#444" stroke-width="2">
+      <rect x="160" y="105" width="220" height="65" rx="6" fill="#dceef7"/>
+      <path d="M270 105V170"/>
+      <rect x="700" y="105" width="300" height="65" rx="6" fill="#fce8cc"/>
+      <path d="M850 105V170"/>
+      <rect x="25" y="270" width="235" height="70" rx="8" fill="#dceef7"/>
+      <rect x="285" y="270" width="235" height="70" rx="8" fill="#fce8cc"/>
+      <rect x="600" y="270" width="235" height="70" rx="8" fill="#dceef7"/>
+      <rect x="860" y="270" width="235" height="70" rx="8" fill="#fce8cc"/>
+    </g>
+    <text x="215" y="146" font-size="25">[0]</text><text x="325" y="146" font-size="25">[1]</text>
+    <text x="775" y="146" font-size="22">unique_ptr</text><text x="925" y="146" font-size="22">unique_ptr</text>
+    <text x="142" y="312" font-size="24">ConsoleLogger</text><text x="402" y="312" font-size="24">FileLogger</text>
+    <text x="717" y="312" font-size="24">ConsoleLogger</text><text x="977" y="312" font-size="24">FileLogger</text>
+    <text x="270" y="375" font-size="23">Локальные объекты</text>
+    <text x="270" y="408" font-size="22">Уничтожаются при выходе из области видимости</text>
+    <text x="850" y="375" font-size="23">Объекты созданы через make_unique</text>
+    <text x="850" y="408" font-size="22">Их удаляют владеющие unique_ptr</text>
+  </g>
+  <g fill="none" stroke-width="3">
+    <path d="M215 175V215H142V260" stroke="#316b92" stroke-dasharray="7 5" marker-end="url(#borrow)"/>
+    <path d="M325 175V215H402V260" stroke="#316b92" stroke-dasharray="7 5" marker-end="url(#borrow)"/>
+    <path d="M775 175V215H717V260" stroke="#9a641d" marker-end="url(#own)"/>
+    <path d="M925 175V215H977V260" stroke="#9a641d" marker-end="url(#own)"/>
+  </g>
+</svg>
