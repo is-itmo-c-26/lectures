@@ -1,4 +1,5 @@
 #include <iostream>
+#include <vector>
 
 class Base {
 public:
@@ -8,14 +9,11 @@ public:
 
 class Derived : public Base {
 public:
-    Derived() : data_(new int[100]{}) { std::cout << "Derived()\n"; }
-    ~Derived() override {
-        delete[] data_;
-        std::cout << "~Derived()\n";
-    }
+    Derived() : data_(100) { std::cout << "Derived()\n"; }
+    ~Derived() override { std::cout << "~Derived()\n"; }
 
 private:
-    int* data_;
+    std::vector<int> data_;  // 100 чисел в куче
 };
 
 int main() {

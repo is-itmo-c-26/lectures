@@ -14,8 +14,9 @@ title: "Лекция 10. Полиморфизм"
 - Логгеры: один интерфейс — разные реализации
 - Таблица виртуальных функций и её цена
 - Как устроено виртуальное наследование
-- `override` и `final`
+- `override`, `final` и аргументы по умолчанию
 - Абстрактные классы, коллекции объектов, виртуальный деструктор
+- Виртуальные вызовы в конструкторе и деструкторе
 - Идиомы NVI и virtual friend
 - ООП: итоги
 
@@ -211,7 +212,7 @@ report is ready
 
 ![](../assets/10-polymorphism/vtable-tables.svg){width=1150 fig-alt="Таблицы Logger, ConsoleLogger и FileLogger. В слоте Log у каждого класса своя функция. В слоте Flush у ConsoleLogger адрес Logger::Flush: функция не замещена."}
 
-У функции один и тот же слот во всех таблицах. В слоте замещённой функции лежит адрес версии наследника, в слоте незамещённой — адрес версии базы. Поэтому вызывающему коду не нужен настоящий тип объекта.
+У функции один и тот же слот во всех таблицах. В слоте замещённой функции лежит адрес версии наследника, в слоте незамещённой — адрес версии базы. Поэтому вызывающему коду не нужен настоящий тип объекта. Слоты деструктора идут после `Flush`, на схеме их нет.
 
 ## Виртуальный вызов по шагам
 
@@ -260,8 +261,18 @@ Polymorphic: 16
 
 - Вызов идёт через таблицу: сначала прочитать vptr, потом адрес функции.
 - Обычно такой вызов нельзя встроить (inline): компилятор не знает, какая функция будет вызвана. Если тип известен точно, например благодаря `final`, он вызывает функцию напрямую.
-- Каждый объект больше на 8 байт: в нём хранится vptr.
-- Полиморфные коллекции хранят указатели, а объекты разбросаны по куче. Кэш процессора работает хуже, на скорость влияет даже порядок объектов.
+- В каждом объекте хранится vptr: 8 байт на 64-битной платформе, а с выравниванием и больше — `Polymorphic` вырос с 4 до 16 байт.
+- Виртуальный вызов работает через указатели и ссылки. Если объекты создаются в куче по одному, они оказываются в разных местах памяти, и кэш процессора работает хуже.
+
+## Цена в цифрах
+
+Замеры из доклада Ivica Bogosavljevic «The Hidden Performance Price of C++ Virtual Functions», CppCon 2022 ([видео](https://www.youtube.com/watch?v=kRdbqjw2WIs), [слайды](https://github.com/CppCon/CppCon2022/blob/main/Presentations/CppCon-The-Hidden-Performance-Price-of-Virtual-Functions.pdf)):
+
+- 20 млн вызовов короткой функции: 153 мс через `virtual`, 126 мс напрямую. Если функция работает долго, разница теряется.
+- Обход 20 млн объектов через вектор указателей: когда указатели перемешаны, обход до 7,5 раза медленнее, чем когда соседние указатели ведут к соседним объектам.
+- Длинные виртуальные функции четырёх классов: объекты, отсортированные по типу, обработаны за 7,5 с, а чередующиеся по кругу — за 12,3 с.
+
+Сам виртуальный вызов стоит немного. Дороже обходятся разброс объектов по памяти и смешение типов. Проверять это нужно замерами своей программы.
 
 ## Как устроено виртуальное наследование
 
@@ -307,6 +318,38 @@ error: base 'FileLogger' is marked 'final'
 
 :::
 
+## Аргументы по умолчанию не виртуальные {.compact-code .tall-code}
+
+:::: {.columns}
+
+::: {.column width="64%"}
+
+```{.cpp filename="default-arguments.cpp"}
+{{< include ../examples/10-polymorphism/default-arguments.cpp >}}
+```
+
+[![](../assets/compiler-explorer.svg){.godbolt-link-image width="32"}][godbolt-10-default-arguments]{aria-label="Open in Compiler Explorer"}
+
+:::
+
+::: {.column width="6%"}
+:::
+
+::: {.column width="30%" .fragment}
+
+```{=html}
+<pre class="call-output"><code><span data-from="20">Derived: 1</span>
+<span data-from="21">Derived: 2</span></code></pre>
+```
+
+Функцию выбирает объект, а значение по умолчанию компилятор берёт по типу `base`: подставлено `1`.
+
+Не меняйте значения по умолчанию в замещающей функции.
+
+:::
+
+::::
+
 ## Абстрактный класс
 
 ```{.cpp filename="abstract-error.cpp"}
@@ -322,7 +365,7 @@ error: variable type 'Logger' is an abstract class
 ```
 
 - Пустой `Logger::Log` был заглушкой. `= 0` делает `Log` **чисто виртуальной**: реализации в `Logger` нет.
-- Класс хотя бы с одной такой функцией — **абстрактный**: его объект создать нельзя, а наследник обязан заместить все такие функции.
+- Класс хотя бы с одной такой функцией — **абстрактный**: его объект создать нельзя. Наследник тоже абстрактный, пока не заместит их все.
 - Абстрактный класс без полей называют **интерфейсом**. Наследовать несколько интерфейсов безопасно: беды `Intern` шли от данных в двух базах.
 
 :::
@@ -406,14 +449,14 @@ Derived()
 ~Base()
 ```
 
-**Неопределённое поведение:** деструктор `Base` не виртуальный. Обычно вызывается только `~Base()`, и массив внутри `Derived` утекает.
+**Неопределённое поведение:** деструктор `Base` не виртуальный. Обычно вызывается только `~Base()`: ни `~Derived()`, ни деструктор поля `data_` не работают, и память вектора утекает.
 
 :::
 
 ::::
 
 ::: {.notes}
-Пример намеренно содержит неопределённое поведение, поэтому кнопки Godbolt у него нет. Вывод показан типичный. AddressSanitizer с `-fsanitize=address` сообщает об утечке.
+Пример намеренно содержит неопределённое поведение, поэтому кнопки Godbolt у него нет. Вывод показан типичный. AddressSanitizer с `-fsanitize=address` ловит эту ошибку.
 :::
 
 ## Виртуальный деструктор {.compact-code .tall-code}
@@ -436,10 +479,10 @@ Derived()
 ::: {.column width="30%" .fragment}
 
 ```{=html}
-<pre class="call-output"><code><span data-from="22">Base()</span>
-<span data-from="22">Derived()</span>
-<span data-from="23">~Derived()</span>
-<span data-from="23">~Base()</span></code></pre>
+<pre class="call-output"><code><span data-from="20">Base()</span>
+<span data-from="20">Derived()</span>
+<span data-from="21">~Derived()</span>
+<span data-from="21">~Base()</span></code></pre>
 ```
 
 Если в классе есть виртуальные функции, сделайте деструктор виртуальным.
@@ -449,7 +492,44 @@ Derived()
 ::::
 
 ::: {.notes}
-Логгерам виртуальный деструктор не понадобился: мы не удаляли их через указатель на базу. В `Shape` он нужен как раз для `delete shape` в коллекции. `~Derived() override` подчёркивает, что деструктор замещает виртуальный.
+У `Logger` и `Shape` деструктор виртуальный с самого начала, в `Shape` он нужен для `delete shape` в коллекции. Короткие примеры в начале лекции обходятся без него: там объекты не удаляются через указатель на базу. Другой вариант из C++ Core Guidelines (C.35) — `protected` невиртуальный деструктор: тогда `delete` через указатель на базу не скомпилируется. `~Derived() override` подчёркивает, что деструктор замещает виртуальный.
+:::
+
+## `virtual` в конструкторе и деструкторе {.compact-code .tall-code}
+
+:::: {.columns}
+
+::: {.column width="64%"}
+
+```{.cpp filename="virtual-in-constructor.cpp"}
+{{< include ../examples/10-polymorphism/virtual-in-constructor.cpp >}}
+```
+
+[![](../assets/compiler-explorer.svg){.godbolt-link-image width="32"}][godbolt-10-virtual-in-constructor]{aria-label="Open in Compiler Explorer"}
+
+:::
+
+::: {.column width="6%"}
+:::
+
+::: {.column width="30%" .fragment}
+
+```{=html}
+<pre class="call-output"><code><span data-from="16">Base</span>
+<span data-from="17">Derived</span>
+<span data-from="18">Base</span></code></pre>
+```
+
+Пока работает конструктор `Base`, части `Derived` ещё нет. В деструкторе `Base` она уже разрушена. Поэтому вызов идёт в `Base::Print`.
+
+:::
+
+::::
+
+::: {.fragment}
+
+Если функция чисто виртуальная, такой вызов — неопределённое поведение: обычно программа аварийно завершается.
+
 :::
 
 ## Non-Virtual Interface (NVI) {.compact-code .tall-code}
@@ -643,22 +723,22 @@ document.addEventListener('DOMContentLoaded', () => {
 [godbolt-10-dynamic-binding]: <https://godbolt.org/#g:!((g:!((h:codeEditor,i:(j:1,lang:c%2B%2B,options:(compileOnChange:'0'),source:'%23include+%3Ciostream%3E%0A%23include+%3Cstring%3E%0A%0Aclass+Shape+%7B%0Apublic:%0A++++virtual+std::string+Name()+const+%7B+return+%22shape%22%3B+%7D%0A%7D%3B%0A%0Aclass+Circle+:+public+Shape+%7B%0Apublic:%0A++++std::string+Name()+const+override+%7B+return+%22circle%22%3B+%7D%0A%7D%3B%0A%0Avoid+PrintName(const+Shape%26+shape)+%7B+std::cout+%3C%3C+shape.Name()+%3C%3C+!'%5Cn!'%3B+%7D%0A%0Aint+main()+%7B%0A++++const+Circle+circle%3B%0A++++std::cout+%3C%3C+circle.Name()+%3C%3C+!'%5Cn!'%3B%0A++++PrintName(circle)%3B%0A%7D%0A'),l:'5'),(h:executor,i:(compilationPanelShown:'0',compiler:clang2310,compilerOutShown:'0',lang:c%2B%2B,libs:!(),options:'-std%3Dc%2B%2B20+-O0+-Wall+-Wextra+-pedantic',source:1,tree:0),l:'5')),l:'2')),version:4>
 <!-- godbolt source="../examples/10-polymorphism/dynamic-binding.cpp" compiler="clang2310" options="-std=c++20 -O0 -Wall -Wextra -pedantic" -->
 
-[godbolt-10-report]: <https://godbolt.org/#g:!((g:!((h:codeEditor,i:(j:1,lang:c%2B%2B,options:(compileOnChange:'0'),source:'%23include+%3Cfstream%3E%0A%23include+%3Cstring%3E%0A%0A%23include+%3Ciostream%3E%0A%23include+%3Cstring%3E%0A%0Aclass+Logger+%7B%0Apublic:%0A++++//+%D0%9F%D0%BE+%D1%83%D0%BC%D0%BE%D0%BB%D1%87%D0%B0%D0%BD%D0%B8%D1%8E+%D1%81%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D0%BD%D0%B8%D0%B5+%D0%BD%D0%B8%D0%BA%D1%83%D0%B4%D0%B0+%D0%BD%D0%B5+%D0%BF%D0%B8%D1%88%D0%B5%D1%82%D1%81%D1%8F+%D0%B8+%D1%81%D0%B1%D1%80%D0%B0%D1%81%D1%8B%D0%B2%D0%B0%D1%82%D1%8C+%D0%BD%D0%B5%D1%87%D0%B5%D0%B3%D0%BE%0A++++virtual+void+Log(const+std::string%26+/*message*/)+%7B%7D%0A++++virtual+void+Flush()+%7B%7D%0A%7D%3B%0A%0Aclass+ConsoleLogger+:+public+Logger+%7B%0Apublic:%0A++++void+Log(const+std::string%26+message)+override+%7B%0A++++++++std::cout+%3C%3C+message+%3C%3C+!'%5Cn!'%3B%0A++++%7D%0A%7D%3B%0A%0Aclass+FileLogger+:+public+Logger+%7B%0Apublic:%0A++++explicit+FileLogger(const+std::string%26+path)+:+file_(path)+%7B%7D%0A%0A++++void+Log(const+std::string%26+message)+override+%7B+file_+%3C%3C+message+%3C%3C+!'%5Cn!'%3B+%7D%0A++++void+Flush()+override+%7B+file_.flush()%3B+%7D%0A%0Aprivate:%0A++++std::ofstream+file_%3B++//+%D0%B7%D0%B0%D0%BA%D1%80%D1%8B%D0%B2%D0%B0%D0%B5%D1%82+%D1%84%D0%B0%D0%B9%D0%BB+%D0%B2+%D1%81%D0%B2%D0%BE%D1%91%D0%BC+%D0%B4%D0%B5%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%82%D0%BE%D1%80%D0%B5%0A%7D%3B%0A%0A%0Avoid+Report(Logger%26+logger)+%7B%0A++++logger.Log(%22report+is+ready%22)%3B%0A++++logger.Flush()%3B%0A%7D%0A%0Aint+main()+%7B%0A++++ConsoleLogger+console%3B%0A++++FileLogger+file%7B%22log.txt%22%7D%3B%0A++++Report(console)%3B++//+ConsoleLogger::Log,+Logger::Flush%0A++++Report(file)%3B+++++//+FileLogger::Log,+FileLogger::Flush%0A%7D%0A'),l:'5'),(h:executor,i:(compilationPanelShown:'0',compiler:clang2310,compilerOutShown:'0',lang:c%2B%2B,libs:!(),options:'-std%3Dc%2B%2B20+-O0+-Wall+-Wextra+-pedantic',source:1,tree:0),l:'5')),l:'2')),version:4>
+[godbolt-10-report]: <https://godbolt.org/#g:!((g:!((h:codeEditor,i:(j:1,lang:c%2B%2B,options:(compileOnChange:'0'),source:'%23include+%3Cfstream%3E%0A%23include+%3Cstring%3E%0A%0A%23include+%3Ciostream%3E%0A%23include+%3Cstring%3E%0A%0Aclass+Logger+%7B%0Apublic:%0A++++//+%D0%9F%D0%BE+%D1%83%D0%BC%D0%BE%D0%BB%D1%87%D0%B0%D0%BD%D0%B8%D1%8E+%D1%81%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D0%BD%D0%B8%D0%B5+%D0%BD%D0%B8%D0%BA%D1%83%D0%B4%D0%B0+%D0%BD%D0%B5+%D0%BF%D0%B8%D1%88%D0%B5%D1%82%D1%81%D1%8F+%D0%B8+%D1%81%D0%B1%D1%80%D0%B0%D1%81%D1%8B%D0%B2%D0%B0%D1%82%D1%8C+%D0%BD%D0%B5%D1%87%D0%B5%D0%B3%D0%BE%0A++++virtual+void+Log(const+std::string%26+/*message*/)+%7B%7D%0A++++virtual+void+Flush()+%7B%7D%0A++++virtual+~Logger()+%3D+default%3B++//+%D0%B7%D0%B0%D1%87%D0%B5%D0%BC+%D0%BE%D0%BD+%D0%BD%D1%83%D0%B6%D0%B5%D0%BD+%E2%80%94+%D0%B2+%D0%BA%D0%BE%D0%BD%D1%86%D0%B5+%D0%BB%D0%B5%D0%BA%D1%86%D0%B8%D0%B8%0A%7D%3B%0A%0Aclass+ConsoleLogger+:+public+Logger+%7B%0Apublic:%0A++++void+Log(const+std::string%26+message)+override+%7B%0A++++++++std::cout+%3C%3C+message+%3C%3C+!'%5Cn!'%3B%0A++++%7D%0A%7D%3B%0A%0Aclass+FileLogger+:+public+Logger+%7B%0Apublic:%0A++++explicit+FileLogger(const+std::string%26+path)+:+file_(path)+%7B%7D%0A%0A++++void+Log(const+std::string%26+message)+override+%7B+file_+%3C%3C+message+%3C%3C+!'%5Cn!'%3B+%7D%0A++++void+Flush()+override+%7B+file_.flush()%3B+%7D%0A%0Aprivate:%0A++++std::ofstream+file_%3B++//+%D0%B7%D0%B0%D0%BA%D1%80%D1%8B%D0%B2%D0%B0%D0%B5%D1%82+%D1%84%D0%B0%D0%B9%D0%BB+%D0%B2+%D1%81%D0%B2%D0%BE%D1%91%D0%BC+%D0%B4%D0%B5%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%82%D0%BE%D1%80%D0%B5%0A%7D%3B%0A%0A%0Avoid+Report(Logger%26+logger)+%7B%0A++++logger.Log(%22report+is+ready%22)%3B%0A++++logger.Flush()%3B%0A%7D%0A%0Aint+main()+%7B%0A++++ConsoleLogger+console%3B%0A++++FileLogger+file%7B%22log.txt%22%7D%3B%0A++++Report(console)%3B++//+ConsoleLogger::Log,+Logger::Flush%0A++++Report(file)%3B+++++//+FileLogger::Log,+FileLogger::Flush%0A%7D%0A'),l:'5'),(h:executor,i:(compilationPanelShown:'0',compiler:clang2310,compilerOutShown:'0',lang:c%2B%2B,libs:!(),options:'-std%3Dc%2B%2B20+-O0+-Wall+-Wextra+-pedantic',source:1,tree:0),l:'5')),l:'2')),version:4>
 <!-- godbolt source="../examples/10-polymorphism/report.cpp" compiler="clang2310" options="-std=c++20 -O0 -Wall -Wextra -pedantic" -->
 
 [godbolt-10-vptr-size]: <https://godbolt.org/#g:!((g:!((h:codeEditor,i:(j:1,lang:c%2B%2B,options:(compileOnChange:'0'),source:'%23include+%3Ciostream%3E%0A%0Astruct+Plain+%7B%0A++++int+value%3B%0A++++void+Print()+const+%7B+std::cout+%3C%3C+value+%3C%3C+!'%5Cn!'%3B+%7D%0A%7D%3B%0A%0Astruct+Polymorphic+%7B%0A++++int+value%3B%0A++++virtual+void+Print()+const+%7B+std::cout+%3C%3C+value+%3C%3C+!'%5Cn!'%3B+%7D%0A%7D%3B%0A%0Aint+main()+%7B%0A++++std::cout+%3C%3C+%22Plain:+++++++%22+%3C%3C+sizeof(Plain)+%3C%3C+!'%5Cn!'%3B%0A++++std::cout+%3C%3C+%22Polymorphic:+%22+%3C%3C+sizeof(Polymorphic)+%3C%3C+!'%5Cn!'%3B%0A%7D%0A'),l:'5'),(h:executor,i:(compilationPanelShown:'0',compiler:clang2310,compilerOutShown:'0',lang:c%2B%2B,libs:!(),options:'-std%3Dc%2B%2B20+-O0+-Wall+-Wextra+-pedantic',source:1,tree:0),l:'5')),l:'2')),version:4>
 <!-- godbolt source="../examples/10-polymorphism/vptr-size.cpp" compiler="clang2310" options="-std=c++20 -O0 -Wall -Wextra -pedantic" -->
 
-[godbolt-10-override-error]: <https://godbolt.org/#g:!((g:!((h:codeEditor,i:(j:1,lang:c%2B%2B,options:(compileOnChange:'0'),source:'%23include+%3Ciostream%3E%0A%23include+%3Cstring%3E%0A%0A%23include+%3Ciostream%3E%0A%23include+%3Cstring%3E%0A%0Aclass+Logger+%7B%0Apublic:%0A++++//+%D0%9F%D0%BE+%D1%83%D0%BC%D0%BE%D0%BB%D1%87%D0%B0%D0%BD%D0%B8%D1%8E+%D1%81%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D0%BD%D0%B8%D0%B5+%D0%BD%D0%B8%D0%BA%D1%83%D0%B4%D0%B0+%D0%BD%D0%B5+%D0%BF%D0%B8%D1%88%D0%B5%D1%82%D1%81%D1%8F+%D0%B8+%D1%81%D0%B1%D1%80%D0%B0%D1%81%D1%8B%D0%B2%D0%B0%D1%82%D1%8C+%D0%BD%D0%B5%D1%87%D0%B5%D0%B3%D0%BE%0A++++virtual+void+Log(const+std::string%26+/*message*/)+%7B%7D%0A++++virtual+void+Flush()+%7B%7D%0A%7D%3B%0A%0Aclass+ConsoleLogger+:+public+Logger+%7B%0Apublic:%0A++++void+Log(const+std::string%26+message)+override+%7B%0A++++++++std::cout+%3C%3C+message+%3C%3C+!'%5Cn!'%3B%0A++++%7D%0A%7D%3B%0A%0Aclass+LoudLogger+:+public+Logger+%7B%0Apublic:%0A++++//+%D0%9B%D0%B8%D1%88%D0%BD%D0%B8%D0%B9+const:+%D1%8D%D1%82%D0%BE+%D0%B4%D1%80%D1%83%D0%B3%D0%B0%D1%8F+%D1%84%D1%83%D0%BD%D0%BA%D1%86%D0%B8%D1%8F,+%D0%BE%D0%BD%D0%B0+%D0%BD%D0%B5+%D0%B7%D0%B0%D0%BC%D0%B5%D1%89%D0%B0%D0%B5%D1%82+Logger::Log%0A++++void+Log(const+std::string%26+message)+const+override+%7B%0A++++++++std::cout+%3C%3C+message+%3C%3C+%22!!%5Cn%22%3B%0A++++%7D%0A%7D%3B%0A%0Aint+main()+%7B%7D%0A'),l:'5'),(h:compiler,i:(compiler:clang2310,filters:(binary:'1',binaryObject:'1',execute:'1'),j:1,lang:c%2B%2B,libs:!(),options:'-std%3Dc%2B%2B20+-O0+-Wall+-Wextra+-pedantic',source:1,tree:0),l:'5')),l:'2')),version:4>
+[godbolt-10-override-error]: <https://godbolt.org/#g:!((g:!((h:codeEditor,i:(j:1,lang:c%2B%2B,options:(compileOnChange:'0'),source:'%23include+%3Ciostream%3E%0A%23include+%3Cstring%3E%0A%0A%23include+%3Ciostream%3E%0A%23include+%3Cstring%3E%0A%0Aclass+Logger+%7B%0Apublic:%0A++++//+%D0%9F%D0%BE+%D1%83%D0%BC%D0%BE%D0%BB%D1%87%D0%B0%D0%BD%D0%B8%D1%8E+%D1%81%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D0%BD%D0%B8%D0%B5+%D0%BD%D0%B8%D0%BA%D1%83%D0%B4%D0%B0+%D0%BD%D0%B5+%D0%BF%D0%B8%D1%88%D0%B5%D1%82%D1%81%D1%8F+%D0%B8+%D1%81%D0%B1%D1%80%D0%B0%D1%81%D1%8B%D0%B2%D0%B0%D1%82%D1%8C+%D0%BD%D0%B5%D1%87%D0%B5%D0%B3%D0%BE%0A++++virtual+void+Log(const+std::string%26+/*message*/)+%7B%7D%0A++++virtual+void+Flush()+%7B%7D%0A++++virtual+~Logger()+%3D+default%3B++//+%D0%B7%D0%B0%D1%87%D0%B5%D0%BC+%D0%BE%D0%BD+%D0%BD%D1%83%D0%B6%D0%B5%D0%BD+%E2%80%94+%D0%B2+%D0%BA%D0%BE%D0%BD%D1%86%D0%B5+%D0%BB%D0%B5%D0%BA%D1%86%D0%B8%D0%B8%0A%7D%3B%0A%0Aclass+ConsoleLogger+:+public+Logger+%7B%0Apublic:%0A++++void+Log(const+std::string%26+message)+override+%7B%0A++++++++std::cout+%3C%3C+message+%3C%3C+!'%5Cn!'%3B%0A++++%7D%0A%7D%3B%0A%0Aclass+LoudLogger+:+public+Logger+%7B%0Apublic:%0A++++//+%D0%9B%D0%B8%D1%88%D0%BD%D0%B8%D0%B9+const:+%D1%8D%D1%82%D0%BE+%D0%B4%D1%80%D1%83%D0%B3%D0%B0%D1%8F+%D1%84%D1%83%D0%BD%D0%BA%D1%86%D0%B8%D1%8F,+%D0%BE%D0%BD%D0%B0+%D0%BD%D0%B5+%D0%B7%D0%B0%D0%BC%D0%B5%D1%89%D0%B0%D0%B5%D1%82+Logger::Log%0A++++void+Log(const+std::string%26+message)+const+override+%7B%0A++++++++std::cout+%3C%3C+message+%3C%3C+%22!!%5Cn%22%3B%0A++++%7D%0A%7D%3B%0A%0Aint+main()+%7B%7D%0A'),l:'5'),(h:compiler,i:(compiler:clang2310,filters:(binary:'1',binaryObject:'1',execute:'1'),j:1,lang:c%2B%2B,libs:!(),options:'-std%3Dc%2B%2B20+-O0+-Wall+-Wextra+-pedantic',source:1,tree:0),l:'5')),l:'2')),version:4>
 <!-- godbolt source="../examples/10-polymorphism/override-error.cpp" compiler="clang2310" options="-std=c++20 -O0 -Wall -Wextra -pedantic" mode="compiler" -->
 
-[godbolt-10-final-error]: <https://godbolt.org/#g:!((g:!((h:codeEditor,i:(j:1,lang:c%2B%2B,options:(compileOnChange:'0'),source:'%23include+%3Cstring%3E%0A%0A%23include+%3Ciostream%3E%0A%23include+%3Cstring%3E%0A%0Aclass+Logger+%7B%0Apublic:%0A++++//+%D0%9F%D0%BE+%D1%83%D0%BC%D0%BE%D0%BB%D1%87%D0%B0%D0%BD%D0%B8%D1%8E+%D1%81%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D0%BD%D0%B8%D0%B5+%D0%BD%D0%B8%D0%BA%D1%83%D0%B4%D0%B0+%D0%BD%D0%B5+%D0%BF%D0%B8%D1%88%D0%B5%D1%82%D1%81%D1%8F+%D0%B8+%D1%81%D0%B1%D1%80%D0%B0%D1%81%D1%8B%D0%B2%D0%B0%D1%82%D1%8C+%D0%BD%D0%B5%D1%87%D0%B5%D0%B3%D0%BE%0A++++virtual+void+Log(const+std::string%26+/*message*/)+%7B%7D%0A++++virtual+void+Flush()+%7B%7D%0A%7D%3B%0A%0Aclass+ConsoleLogger+:+public+Logger+%7B%0Apublic:%0A++++void+Log(const+std::string%26+message)+override+%7B%0A++++++++std::cout+%3C%3C+message+%3C%3C+!'%5Cn!'%3B%0A++++%7D%0A%7D%3B%0A%0Aclass+QuietLogger+:+public+Logger+%7B%0Apublic:%0A++++void+Log(const+std::string%26+/*message*/)+final+%7B%7D%0A%7D%3B%0A%0Aclass+LoudLogger+:+public+QuietLogger+%7B%0Apublic:%0A++++void+Log(const+std::string%26+/*message*/)+override+%7B%7D++//+%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%0A%7D%3B%0A%0Aclass+FileLogger+final+:+public+Logger+%7B%7D%3B%0Aclass+BufferedLogger+:+public+FileLogger+%7B%7D%3B++//+%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%0A%0Aint+main()+%7B%7D%0A'),l:'5'),(h:compiler,i:(compiler:clang2310,filters:(binary:'1',binaryObject:'1',execute:'1'),j:1,lang:c%2B%2B,libs:!(),options:'-std%3Dc%2B%2B20+-O0+-Wall+-Wextra+-pedantic',source:1,tree:0),l:'5')),l:'2')),version:4>
+[godbolt-10-final-error]: <https://godbolt.org/#g:!((g:!((h:codeEditor,i:(j:1,lang:c%2B%2B,options:(compileOnChange:'0'),source:'%23include+%3Cstring%3E%0A%0A%23include+%3Ciostream%3E%0A%23include+%3Cstring%3E%0A%0Aclass+Logger+%7B%0Apublic:%0A++++//+%D0%9F%D0%BE+%D1%83%D0%BC%D0%BE%D0%BB%D1%87%D0%B0%D0%BD%D0%B8%D1%8E+%D1%81%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D0%BD%D0%B8%D0%B5+%D0%BD%D0%B8%D0%BA%D1%83%D0%B4%D0%B0+%D0%BD%D0%B5+%D0%BF%D0%B8%D1%88%D0%B5%D1%82%D1%81%D1%8F+%D0%B8+%D1%81%D0%B1%D1%80%D0%B0%D1%81%D1%8B%D0%B2%D0%B0%D1%82%D1%8C+%D0%BD%D0%B5%D1%87%D0%B5%D0%B3%D0%BE%0A++++virtual+void+Log(const+std::string%26+/*message*/)+%7B%7D%0A++++virtual+void+Flush()+%7B%7D%0A++++virtual+~Logger()+%3D+default%3B++//+%D0%B7%D0%B0%D1%87%D0%B5%D0%BC+%D0%BE%D0%BD+%D0%BD%D1%83%D0%B6%D0%B5%D0%BD+%E2%80%94+%D0%B2+%D0%BA%D0%BE%D0%BD%D1%86%D0%B5+%D0%BB%D0%B5%D0%BA%D1%86%D0%B8%D0%B8%0A%7D%3B%0A%0Aclass+ConsoleLogger+:+public+Logger+%7B%0Apublic:%0A++++void+Log(const+std::string%26+message)+override+%7B%0A++++++++std::cout+%3C%3C+message+%3C%3C+!'%5Cn!'%3B%0A++++%7D%0A%7D%3B%0A%0Aclass+QuietLogger+:+public+Logger+%7B%0Apublic:%0A++++void+Log(const+std::string%26+/*message*/)+final+%7B%7D%0A%7D%3B%0A%0Aclass+LoudLogger+:+public+QuietLogger+%7B%0Apublic:%0A++++void+Log(const+std::string%26+/*message*/)+override+%7B%7D++//+%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%0A%7D%3B%0A%0Aclass+FileLogger+final+:+public+Logger+%7B%7D%3B%0Aclass+BufferedLogger+:+public+FileLogger+%7B%7D%3B++//+%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%0A%0Aint+main()+%7B%7D%0A'),l:'5'),(h:compiler,i:(compiler:clang2310,filters:(binary:'1',binaryObject:'1',execute:'1'),j:1,lang:c%2B%2B,libs:!(),options:'-std%3Dc%2B%2B20+-O0+-Wall+-Wextra+-pedantic',source:1,tree:0),l:'5')),l:'2')),version:4>
 <!-- godbolt source="../examples/10-polymorphism/final-error.cpp" compiler="clang2310" options="-std=c++20 -O0 -Wall -Wextra -pedantic" mode="compiler" -->
 
 [godbolt-10-slicing-virtual]: <https://godbolt.org/#g:!((g:!((h:codeEditor,i:(j:1,lang:c%2B%2B,options:(compileOnChange:'0'),source:'%23include+%3Ciostream%3E%0A%23include+%3Cstring%3E%0A%0Aclass+Shape+%7B%0Apublic:%0A++++virtual+std::string+Name()+const+%7B+return+%22shape%22%3B+%7D%0A%7D%3B%0A%0Aclass+Circle+:+public+Shape+%7B%0Apublic:%0A++++std::string+Name()+const+override+%7B+return+%22circle%22%3B+%7D%0A%7D%3B%0A%0Avoid+PrintName(const+Shape%26+shape)+%7B+std::cout+%3C%3C+shape.Name()+%3C%3C+!'%5Cn!'%3B+%7D%0A%0Aint+main()+%7B%0A++++const+Circle+circle%3B%0A++++const+Shape+copy+%3D+circle%3B++//+%D1%81%D1%80%D0%B5%D0%B7%D0%BA%D0%B0:+copy+%E2%80%94+%D0%BE%D0%B1%D1%8B%D1%87%D0%BD%D1%8B%D0%B9+Shape%0A++++PrintName(circle)%3B%0A++++PrintName(copy)%3B%0A%7D%0A'),l:'5'),(h:executor,i:(compilationPanelShown:'0',compiler:clang2310,compilerOutShown:'0',lang:c%2B%2B,libs:!(),options:'-std%3Dc%2B%2B20+-O0+-Wall+-Wextra+-pedantic',source:1,tree:0),l:'5')),l:'2')),version:4>
 <!-- godbolt source="../examples/10-polymorphism/slicing-virtual.cpp" compiler="clang2310" options="-std=c++20 -O0 -Wall -Wextra -pedantic" -->
 
-[godbolt-10-virtual-destructor]: <https://godbolt.org/#g:!((g:!((h:codeEditor,i:(j:1,lang:c%2B%2B,options:(compileOnChange:'0'),source:'%23include+%3Ciostream%3E%0A%0Aclass+Base+%7B%0Apublic:%0A++++Base()+%7B+std::cout+%3C%3C+%22Base()%5Cn%22%3B+%7D%0A++++virtual+~Base()+%7B+std::cout+%3C%3C+%22~Base()%5Cn%22%3B+%7D%0A%7D%3B%0A%0Aclass+Derived+:+public+Base+%7B%0Apublic:%0A++++Derived()+:+data_(new+int%5B100%5D%7B%7D)+%7B+std::cout+%3C%3C+%22Derived()%5Cn%22%3B+%7D%0A++++~Derived()+override+%7B%0A++++++++delete%5B%5D+data_%3B%0A++++++++std::cout+%3C%3C+%22~Derived()%5Cn%22%3B%0A++++%7D%0A%0Aprivate:%0A++++int*+data_%3B%0A%7D%3B%0A%0Aint+main()+%7B%0A++++Base*+object+%3D+new+Derived%3B%0A++++delete+object%3B%0A%7D%0A'),l:'5'),(h:executor,i:(compilationPanelShown:'0',compiler:clang2310,compilerOutShown:'0',lang:c%2B%2B,libs:!(),options:'-std%3Dc%2B%2B20+-O0+-Wall+-Wextra+-pedantic',source:1,tree:0),l:'5')),l:'2')),version:4>
+[godbolt-10-virtual-destructor]: <https://godbolt.org/#g:!((g:!((h:codeEditor,i:(j:1,lang:c%2B%2B,options:(compileOnChange:'0'),source:'%23include+%3Ciostream%3E%0A%23include+%3Cvector%3E%0A%0Aclass+Base+%7B%0Apublic:%0A++++Base()+%7B+std::cout+%3C%3C+%22Base()%5Cn%22%3B+%7D%0A++++virtual+~Base()+%7B+std::cout+%3C%3C+%22~Base()%5Cn%22%3B+%7D%0A%7D%3B%0A%0Aclass+Derived+:+public+Base+%7B%0Apublic:%0A++++Derived()+:+data_(100)+%7B+std::cout+%3C%3C+%22Derived()%5Cn%22%3B+%7D%0A++++~Derived()+override+%7B+std::cout+%3C%3C+%22~Derived()%5Cn%22%3B+%7D%0A%0Aprivate:%0A++++std::vector%3Cint%3E+data_%3B++//+100+%D1%87%D0%B8%D1%81%D0%B5%D0%BB+%D0%B2+%D0%BA%D1%83%D1%87%D0%B5%0A%7D%3B%0A%0Aint+main()+%7B%0A++++Base*+object+%3D+new+Derived%3B%0A++++delete+object%3B%0A%7D%0A'),l:'5'),(h:executor,i:(compilationPanelShown:'0',compiler:clang2310,compilerOutShown:'0',lang:c%2B%2B,libs:!(),options:'-std%3Dc%2B%2B20+-O0+-Wall+-Wextra+-pedantic',source:1,tree:0),l:'5')),l:'2')),version:4>
 <!-- godbolt source="../examples/10-polymorphism/virtual-destructor.cpp" compiler="clang2310" options="-std=c++20 -O0 -Wall -Wextra -pedantic" -->
 
 [godbolt-10-abstract-error]: <https://godbolt.org/#g:!((g:!((h:codeEditor,i:(j:1,lang:c%2B%2B,options:(compileOnChange:'0'),source:'%23include+%3Cstring%3E%0A%0Aclass+Logger+%7B%0Apublic:%0A++++virtual+~Logger()+%3D+default%3B%0A++++virtual+void+Log(const+std::string%26+message)+%3D+0%3B++//+%D1%87%D0%B8%D1%81%D1%82%D0%BE+%D0%B2%D0%B8%D1%80%D1%82%D1%83%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%0A%7D%3B%0A%0Aint+main()+%7B%0A++++Logger+logger%3B++//+%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D0%B0:+Logger+%E2%80%94+%D0%B0%D0%B1%D1%81%D1%82%D1%80%D0%B0%D0%BA%D1%82%D0%BD%D1%8B%D0%B9+%D0%BA%D0%BB%D0%B0%D1%81%D1%81%0A%7D%0A'),l:'5'),(h:compiler,i:(compiler:clang2310,filters:(binary:'1',binaryObject:'1',execute:'1'),j:1,lang:c%2B%2B,libs:!(),options:'-std%3Dc%2B%2B20+-O0+-Wall+-Wextra+-pedantic',source:1,tree:0),l:'5')),l:'2')),version:4>
@@ -670,8 +750,14 @@ document.addEventListener('DOMContentLoaded', () => {
 [godbolt-10-logger-nvi]: <https://godbolt.org/#g:!((g:!((h:codeEditor,i:(j:1,lang:c%2B%2B,options:(compileOnChange:'0'),source:'%23include+%3Ciostream%3E%0A%23include+%3Cstring%3E%0A%0Aclass+Logger+%7B%0Apublic:%0A++++virtual+~Logger()+%3D+default%3B%0A%0A++++//+%D0%9E%D0%B1%D1%89%D0%B8%D0%B9+%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%82+%D0%B4%D0%BB%D1%8F+%D0%B2%D1%81%D0%B5%D1%85+%D0%BD%D0%B0%D1%81%D0%BB%D0%B5%D0%B4%D0%BD%D0%B8%D0%BA%D0%BE%D0%B2%0A++++void+Log(const+std::string%26+message)+%7B+Write(%22%5Blog%5D+%22+%2B+message)%3B+%7D%0A%0Aprivate:%0A++++virtual+void+Write(const+std::string%26+text)+%3D+0%3B%0A%7D%3B%0A%0Aclass+ConsoleLogger+:+public+Logger+%7B%0Aprivate:%0A++++void+Write(const+std::string%26+text)+override+%7B+std::cout+%3C%3C+text+%3C%3C+!'%5Cn!'%3B+%7D%0A%7D%3B%0A%0Aint+main()+%7B%0A++++ConsoleLogger+logger%3B%0A++++logger.Log(%22start%22)%3B%0A++++logger.Log(%22stop%22)%3B%0A%7D%0A'),l:'5'),(h:executor,i:(compilationPanelShown:'0',compiler:clang2310,compilerOutShown:'0',lang:c%2B%2B,libs:!(),options:'-std%3Dc%2B%2B20+-O0+-Wall+-Wextra+-pedantic',source:1,tree:0),l:'5')),l:'2')),version:4>
 <!-- godbolt source="../examples/10-polymorphism/logger-nvi.cpp" compiler="clang2310" options="-std=c++20 -O0 -Wall -Wextra -pedantic" -->
 
-[godbolt-10-runtime-choice]: <https://godbolt.org/#g:!((g:!((h:codeEditor,i:(j:1,lang:c%2B%2B,options:(compileOnChange:'0'),source:'%23include+%3Ciostream%3E%0A%23include+%3Crandom%3E%0A%0A%23include+%3Cstring%3E%0A%0Aclass+Shape+%7B%0Apublic:%0A++++virtual+std::string+Name()+const+%7B+return+%22shape%22%3B+%7D%0A%7D%3B%0A%0Aclass+Circle+:+public+Shape+%7B%0Apublic:%0A++++std::string+Name()+const+override+%7B+return+%22circle%22%3B+%7D%0A%7D%3B%0A%0Aclass+Square+:+public+Shape+%7B%0Apublic:%0A++++std::string+Name()+const+override+%7B+return+%22square%22%3B+%7D%0A%7D%3B%0A%0Aint+main()+%7B%0A++++const+Circle+circle%3B%0A++++const+Square+square%3B%0A++++const+Shape*+shape+%3D+%26circle%3B%0A%0A++++std::random_device+random%3B++//+%D0%B8%D1%81%D1%82%D0%BE%D1%87%D0%BD%D0%B8%D0%BA+%D1%81%D0%BB%D1%83%D1%87%D0%B0%D0%B9%D0%BD%D1%8B%D1%85+%D1%87%D0%B8%D1%81%D0%B5%D0%BB%0A++++if+(random()+%25+2+%3D%3D+0)+%7B%0A++++++++shape+%3D+%26square%3B%0A++++%7D%0A++++std::cout+%3C%3C+shape-%3EName()+%3C%3C+!'%5Cn!'%3B++//+circle+%D0%B8%D0%BB%D0%B8+square%3F%0A%7D%0A'),l:'5'),(h:executor,i:(compilationPanelShown:'0',compiler:clang2310,compilerOutShown:'0',lang:c%2B%2B,libs:!(),options:'-std%3Dc%2B%2B20+-O0+-Wall+-Wextra+-pedantic',source:1,tree:0),l:'5')),l:'2')),version:4>
+[godbolt-10-runtime-choice]: <https://godbolt.org/#g:!((g:!((h:codeEditor,i:(j:1,lang:c%2B%2B,options:(compileOnChange:'0'),source:'%23include+%3Ciostream%3E%0A%23include+%3Crandom%3E%0A%0A%23include+%3Cstring%3E%0A%0Aclass+Shape+%7B%0Apublic:%0A++++virtual+~Shape()+%3D+default%3B%0A++++virtual+std::string+Name()+const+%7B+return+%22shape%22%3B+%7D%0A%7D%3B%0A%0Aclass+Circle+:+public+Shape+%7B%0Apublic:%0A++++std::string+Name()+const+override+%7B+return+%22circle%22%3B+%7D%0A%7D%3B%0A%0Aclass+Square+:+public+Shape+%7B%0Apublic:%0A++++std::string+Name()+const+override+%7B+return+%22square%22%3B+%7D%0A%7D%3B%0A%0Aint+main()+%7B%0A++++const+Circle+circle%3B%0A++++const+Square+square%3B%0A++++const+Shape*+shape+%3D+%26circle%3B%0A%0A++++std::random_device+random%3B++//+%D0%B8%D1%81%D1%82%D0%BE%D1%87%D0%BD%D0%B8%D0%BA+%D1%81%D0%BB%D1%83%D1%87%D0%B0%D0%B9%D0%BD%D1%8B%D1%85+%D1%87%D0%B8%D1%81%D0%B5%D0%BB%0A++++if+(random()+%25+2+%3D%3D+0)+%7B%0A++++++++shape+%3D+%26square%3B%0A++++%7D%0A++++std::cout+%3C%3C+shape-%3EName()+%3C%3C+!'%5Cn!'%3B++//+circle+%D0%B8%D0%BB%D0%B8+square%3F%0A%7D%0A'),l:'5'),(h:executor,i:(compilationPanelShown:'0',compiler:clang2310,compilerOutShown:'0',lang:c%2B%2B,libs:!(),options:'-std%3Dc%2B%2B20+-O0+-Wall+-Wextra+-pedantic',source:1,tree:0),l:'5')),l:'2')),version:4>
 <!-- godbolt source="../examples/10-polymorphism/runtime-choice.cpp" compiler="clang2310" options="-std=c++20 -O0 -Wall -Wextra -pedantic" -->
 
 [godbolt-10-shape-print]: <https://godbolt.org/#g:!((g:!((h:codeEditor,i:(j:1,lang:c%2B%2B,options:(compileOnChange:'0'),source:'%23include+%3Ciostream%3E%0A%0Aclass+Shape+%7B%0Apublic:%0A++++virtual+~Shape()+%3D+default%3B%0A%0A++++friend+std::ostream%26+operator%3C%3C(std::ostream%26+out,+const+Shape%26+shape)+%7B%0A++++++++shape.Print(out)%3B++//+%D0%B2%D0%B8%D1%80%D1%82%D1%83%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9+%D0%B2%D1%8B%D0%B7%D0%BE%D0%B2%0A++++++++return+out%3B%0A++++%7D%0A%0Aprivate:%0A++++virtual+void+Print(std::ostream%26+out)+const+%3D+0%3B%0A%7D%3B%0A%0Aclass+Circle+:+public+Shape+%7B%0Aprivate:%0A++++void+Print(std::ostream%26+out)+const+override+%7B+out+%3C%3C+%22circle%22%3B+%7D%0A%7D%3B%0A%0Aint+main()+%7B%0A++++const+Circle+circle%3B%0A++++const+Shape%26+shape+%3D+circle%3B%0A++++std::cout+%3C%3C+shape+%3C%3C+!'%5Cn!'%3B%0A%7D%0A'),l:'5'),(h:executor,i:(compilationPanelShown:'0',compiler:clang2310,compilerOutShown:'0',lang:c%2B%2B,libs:!(),options:'-std%3Dc%2B%2B20+-O0+-Wall+-Wextra+-pedantic',source:1,tree:0),l:'5')),l:'2')),version:4>
 <!-- godbolt source="../examples/10-polymorphism/shape-print.cpp" compiler="clang2310" options="-std=c++20 -O0 -Wall -Wextra -pedantic" -->
+
+[godbolt-10-default-arguments]: <https://godbolt.org/#g:!((g:!((h:codeEditor,i:(j:1,lang:c%2B%2B,options:(compileOnChange:'0'),source:'%23include+%3Ciostream%3E%0A%0Aclass+Base+%7B%0Apublic:%0A++++virtual+void+Print(int+value+%3D+1)+const+%7B%0A++++++++std::cout+%3C%3C+%22Base:+%22+%3C%3C+value+%3C%3C+!'%5Cn!'%3B%0A++++%7D%0A%7D%3B%0A%0Aclass+Derived+:+public+Base+%7B%0Apublic:%0A++++void+Print(int+value+%3D+2)+const+override+%7B%0A++++++++std::cout+%3C%3C+%22Derived:+%22+%3C%3C+value+%3C%3C+!'%5Cn!'%3B%0A++++%7D%0A%7D%3B%0A%0Aint+main()+%7B%0A++++const+Derived+derived%3B%0A++++const+Base%26+base+%3D+derived%3B%0A++++base.Print()%3B+++++//+%D0%B7%D0%BD%D0%B0%D1%87%D0%B5%D0%BD%D0%B8%D0%B5+%D0%BF%D0%BE+%D1%83%D0%BC%D0%BE%D0%BB%D1%87%D0%B0%D0%BD%D0%B8%D1%8E+%D0%B8%D0%B7+Base%0A++++derived.Print()%3B++//+%D0%B7%D0%BD%D0%B0%D1%87%D0%B5%D0%BD%D0%B8%D0%B5+%D0%BF%D0%BE+%D1%83%D0%BC%D0%BE%D0%BB%D1%87%D0%B0%D0%BD%D0%B8%D1%8E+%D0%B8%D0%B7+Derived%0A%7D%0A'),l:'5'),(h:executor,i:(compilationPanelShown:'0',compiler:clang2310,compilerOutShown:'0',lang:c%2B%2B,libs:!(),options:'-std%3Dc%2B%2B20+-O0+-Wall+-Wextra+-pedantic',source:1,tree:0),l:'5')),l:'2')),version:4>
+<!-- godbolt source="../examples/10-polymorphism/default-arguments.cpp" compiler="clang2310" options="-std=c++20 -O0 -Wall -Wextra -pedantic" -->
+
+[godbolt-10-virtual-in-constructor]: <https://godbolt.org/#g:!((g:!((h:codeEditor,i:(j:1,lang:c%2B%2B,options:(compileOnChange:'0'),source:'%23include+%3Ciostream%3E%0A%0Aclass+Base+%7B%0Apublic:%0A++++Base()+%7B+Print()%3B+%7D%0A++++virtual+~Base()+%7B+Print()%3B+%7D%0A++++virtual+void+Print()+const+%7B+std::cout+%3C%3C+%22Base%5Cn%22%3B+%7D%0A%7D%3B%0A%0Aclass+Derived+:+public+Base+%7B%0Apublic:%0A++++void+Print()+const+override+%7B+std::cout+%3C%3C+%22Derived%5Cn%22%3B+%7D%0A%7D%3B%0A%0Aint+main()+%7B%0A++++const+Derived+derived%3B%0A++++derived.Print()%3B%0A%7D%0A'),l:'5'),(h:executor,i:(compilationPanelShown:'0',compiler:clang2310,compilerOutShown:'0',lang:c%2B%2B,libs:!(),options:'-std%3Dc%2B%2B20+-O0+-Wall+-Wextra+-pedantic',source:1,tree:0),l:'5')),l:'2')),version:4>
+<!-- godbolt source="../examples/10-polymorphism/virtual-in-constructor.cpp" compiler="clang2310" options="-std=c++20 -O0 -Wall -Wextra -pedantic" -->

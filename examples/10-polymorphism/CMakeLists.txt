@@ -12,8 +12,8 @@ endif()
 # Файлы *-error.cpp намеренно не компилируются и в сборку не входят.
 foreach(example IN ITEMS
     static-binding dynamic-binding runtime-choice slicing-virtual report
-    vptr-size non-virtual-destructor virtual-destructor shapes-collection
-    logger-nvi shape-print
+    vptr-size default-arguments non-virtual-destructor virtual-destructor
+    virtual-in-constructor shapes-collection logger-nvi shape-print
 )
     add_executable(${example} ${example}.cpp)
 endforeach()

@@ -17,9 +17,11 @@ cmake --build /tmp/itmo-lecture-10-build
 - `static-binding` и `dynamic-binding` — один и тот же код без `virtual` и с ним.
 - `named-shapes.hpp` и `runtime-choice` — объект выбирается случайно при запуске, поэтому функцию можно выбрать только во время выполнения.
 - `slicing-virtual` — срезка теряет виртуальное поведение.
-- `logger.hpp`, `file-logger.hpp` и `report` — логгеры с виртуальными функциями `Log` и `Flush`. `ConsoleLogger` замещает только `Log`, `FileLogger` — обе. `report` создаёт файл `log.txt` в текущем каталоге.
+- `logger.hpp`, `file-logger.hpp` и `report` — логгеры с виртуальными функциями `Log` и `Flush` и виртуальным деструктором. Деструктор объявлен последним, поэтому слоты `Log` и `Flush` в таблице первые, как на схемах. `ConsoleLogger` замещает только `Log`, `FileLogger` — обе. `report` создаёт файл `log.txt` в текущем каталоге.
 - `vptr-size` — размер объекта с vptr и без него.
+- `default-arguments` — функция выбирается по объекту, а аргумент по умолчанию — по типу выражения при компиляции.
 - `non-virtual-destructor` **намеренно содержит неопределённое поведение**: объект удаляется через указатель на базу с невиртуальным деструктором. `virtual-destructor` — исправленная версия.
+- `virtual-in-constructor` — виртуальный вызов в конструкторе и деструкторе базы идёт в версию базы.
 - `shape.hpp`, `circle.hpp`, `rectangle.hpp`, `square.hpp` и `shapes-collection` — абстрактный класс и коллекция полиморфных объектов.
 - `logger-nvi` — идиома Non-Virtual Interface, `shape-print` — идиома virtual friend (`operator<<`).
 

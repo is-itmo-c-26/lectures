@@ -3,6 +3,7 @@
 
 class Shape {
 public:
+    virtual ~Shape() = default;
     virtual std::string Name() const { return "shape"; }
 };
 
