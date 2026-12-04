@@ -3,9 +3,7 @@
 
 class FileLogger {
 public:
-    explicit FileLogger(const char* filename) : stream_(filename) {
-        stream_.exceptions(std::ios::failbit | std::ios::badbit);
-    }
+    explicit FileLogger(const char* filename) : stream_(filename) {}
     void log(std::string_view message) {
         stream_ << message << '\n';
     }

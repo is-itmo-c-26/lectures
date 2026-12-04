@@ -3,8 +3,9 @@
 int main() {
     FileLogger file{"dispatch.log"};
     const Logger& logger = file;
-    logger.log();
-    logger.log();
+    logger.log("started");
+    logger.log("finished");
+    logger.flush();
 
     std::ifstream input{"dispatch.log"};
     std::cout << input.rdbuf();

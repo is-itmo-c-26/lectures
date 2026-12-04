@@ -154,3 +154,35 @@
   margin-bottom: 0.5em;
   text-align: left;
 }
+
+.reveal a.cppcon-talk-button {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #1e5aa8;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.reveal a.cppcon-talk-button:hover,
+.reveal a.cppcon-talk-button:focus-visible {
+  background: #174783;
+  color: #fff;
+}
+
+.reveal a.cppcon-slides-button {
+  display: inline-block;
+  padding: 7px 13px;
+  border: 2px solid #1e5aa8;
+  border-radius: 8px;
+  color: #1e5aa8;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.reveal a.cppcon-slides-button:hover,
+.reveal a.cppcon-slides-button:focus-visible {
+  background: #e8f0fb;
+  color: #174783;
+}

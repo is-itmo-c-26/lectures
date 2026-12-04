@@ -12,12 +12,14 @@ endif()
 foreach(example IN ITEMS
     inheritance-use person-slicing slicing lifetime-order object-layout rectangle-square
     diamond-use name-ambiguity virtual-inheritance static-binding
-    virtual-dispatch virtual-file-logger file-logger-use virtual-destructor constructor-dispatch
-    abstract-use polymorphic-borrowed polymorphic-owned
+    virtual-dispatch virtual-file-logger virtual-logging-client vptr-size
+    file-logger-use virtual-destructor constructor-dispatch
+    abstract-use polymorphic-borrowed polymorphic-manual polymorphic-owned
     non-virtual-interface virtual-friend composition-use
     logging-task-console logging-task-file
     overload-using virtual-default-arguments protected-destructor-use
     slicing-prevented polymorphic-clone runtime-logger-choice
+    cppcon-virtual-call cppcon-nonvirtual-call
 )
     add_executable(${example} ${example}.cpp)
 endforeach()

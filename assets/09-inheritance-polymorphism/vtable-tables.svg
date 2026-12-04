@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">Слоты log и flush в таблицах трёх классов</title>
+  <desc id="desc">В таблице Logger находятся Logger::log и Logger::flush. ConsoleLogger переопределяет log, но наследует Logger::flush. FileLogger переопределяет оба метода. Соответствующие методы занимают одинаковые позиции в упрощённой схеме таблиц этой иерархии.</desc>
+  <g font-family="sans-serif" fill="#222">
+    <g stroke="#444" stroke-width="2">
+      <rect x="10" y="20" width="370" height="220" rx="8" fill="#f4f6f8"/>
+      <rect x="415" y="20" width="370" height="220" rx="8" fill="#dceef7"/>
+      <rect x="820" y="20" width="370" height="220" rx="8" fill="#e3f0df"/>
+      <path d="M10 90H380M415 90H785M820 90H1190M10 165H380M415 165H785M820 165H1190" fill="none"/>
+      <rect x="430" y="180" width="340" height="45" rx="6" fill="#fce8cc" stroke="#b47626"/>
+    </g>
+    <g text-anchor="middle" font-size="25" font-weight="bold">
+      <text x="195" y="63">vtable Logger</text>
+      <text x="600" y="63">vtable ConsoleLogger</text>
+      <text x="1005" y="63">vtable FileLogger</text>
+    </g>
+    <g font-family="monospace" font-size="20">
+      <text x="30" y="135">log → Logger::log</text>
+      <text x="435" y="135">log → ConsoleLogger::log</text>
+      <text x="840" y="135">log → FileLogger::log</text>
+      <text x="30" y="209">flush → Logger::flush</text>
+      <text x="435" y="209">flush → Logger::flush</text>
+      <text x="840" y="209">flush → FileLogger::flush</text>
+    </g>
+    <path d="M600 240V268" fill="none" stroke="#b47626" stroke-width="2"/>
+    <text x="600" y="296" text-anchor="middle" font-size="24">flush не переопределён — вызывается реализация Logger</text>
+    <text x="600" y="344" text-anchor="middle" font-size="19" fill="#555">Показаны только log и flush. Записи деструкторов и служебные данные опущены.</text>
+  </g>
+</svg>

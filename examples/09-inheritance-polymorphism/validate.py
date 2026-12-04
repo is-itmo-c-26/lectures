@@ -12,7 +12,7 @@ current_year = datetime.now(timezone.utc).year
 expected = {
     "inheritance-use": f"Ivan from ITMO\nIvan {current_year - 2007}\n20000\n",
     "person-slicing": f"Ivan {current_year - 2007}\ntrue\nfalse\n",
-    "slicing": "Logger\nDetailedLogger\n",
+    "slicing": "Logger: ready\nDetailedLogger: ready\n",
     "lifetime-order": "Base\nMember\nDerived\n~Derived\n~Member\n~Base\n",
     "rectangle-square": "8 4\n",
     "diamond-use": "Ivan from ITMO\nIvan\nIvan\nfalse\n70000\n",
@@ -20,12 +20,14 @@ expected = {
     "virtual-inheritance": "42\ntrue\n",
     "static-binding": "ConsoleLogger\nLogger\n",
     "virtual-dispatch": "ConsoleLogger\nConsoleLogger\n",
-    "virtual-file-logger": "FileLogger\nFileLogger\n",
+    "virtual-file-logger": "started\nfinished\n",
+    "virtual-logging-client": "console: started\nconsole: finished\n",
     "file-logger-use": "written to file\n",
     "virtual-destructor": "Base\nDerived\n~Derived\n~Base\n",
     "constructor-dispatch": "Base\nDerived\nBase\n",
     "abstract-use": "console: concrete implementation\n",
     "polymorphic-borrowed": "console: ready\n",
+    "polymorphic-manual": "console: ready\n",
     "polymorphic-owned": "console: ready\n",
     "non-virtual-interface": "[log] started\n[log] finished\n",
     "virtual-friend": "(2, 3)\n",
@@ -38,6 +40,8 @@ expected = {
     "slicing-prevented": "DetailedLogger\n",
     "polymorphic-clone": "30 6\ntrue\n",
     "runtime-logger-choice": "console: started\nconsole: finished\n",
+    "cppcon-virtual-call": "10\n",
+    "cppcon-nonvirtual-call": "10\n",
 }
 
 build = Path(sys.argv[1]).resolve()
@@ -53,9 +57,11 @@ with tempfile.TemporaryDirectory(prefix="itmo-lecture09-") as directory:
     for filename, content in {
         "lecture09.log": "written to file\n",
         "borrowed.log": "ready\n",
+        "manual.log": "ready\n",
         "owned.log": "ready\n",
         "task.log": "started\nfinished\n",
-        "dispatch.log": "FileLogger\nFileLogger\n",
+        "dispatch.log": "started\nfinished\n",
+        "process.log": "started\nfinished\n",
     }.items():
         assert (Path(directory) / filename).read_text() == content, filename
 
@@ -69,14 +75,15 @@ with tempfile.TemporaryDirectory(prefix="itmo-lecture09-") as directory:
     assert not file_choice.stderr, file_choice.stderr
     assert runtime_file.read_text() == "started\nfinished\n"
 
-    layout = subprocess.run(
-        [str(build / "object-layout")], cwd=directory, capture_output=True,
-        text=True, check=True, timeout=10,
-    )
-    assert not layout.stderr, layout.stderr
-    assert re.fullmatch(
-        r"Person: [1-9]\d*\nStudent: [1-9]\d*\nScholarshipStudent: [1-9]\d*\n",
-        layout.stdout,
-    ), layout.stdout
+    for name, pattern in {
+        "object-layout": r"Person: [1-9]\d*\nStudent: [1-9]\d*\nScholarshipStudent: [1-9]\d*\n",
+        "vptr-size": r"Plain: [1-9]\d*\nPolymorphic: [1-9]\d*\n",
+    }.items():
+        layout = subprocess.run(
+            [str(build / name)], cwd=directory, capture_output=True,
+            text=True, check=True, timeout=10,
+        )
+        assert not layout.stderr, layout.stderr
+        assert re.fullmatch(pattern, layout.stdout), (name, layout.stdout)
 
-print("Проверены 29 программ, оба режима выбора логгера и шесть файлов журналов.")
+print("Проверены 34 программы, оба режима выбора логгера и восемь файлов журналов.")

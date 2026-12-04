@@ -4,13 +4,11 @@
 
 class FileLogger : public Logger {
 public:
-    explicit FileLogger(const char* filename) : stream_(filename) {
-        stream_.exceptions(std::ios::failbit | std::ios::badbit);
+    explicit FileLogger(const char* filename) : stream_(filename) {}
+    void log(std::string_view message) const override {
+        stream_ << message << '\n';
     }
-    void log() const override {
-        stream_ << "FileLogger\n";
-        stream_.flush();
-    }
+    void flush() const override { stream_.flush(); }
 
 private:
     mutable std::ofstream stream_;

@@ -4,9 +4,7 @@
 
 class FileLogger : public ILogger {
 public:
-    explicit FileLogger(const char* filename) : stream_(filename) {
-        stream_.exceptions(std::ios::failbit | std::ios::badbit);
-    }
+    explicit FileLogger(const char* filename) : stream_(filename) {}
     void log(std::string_view message) override {
         stream_ << message << '\n';
         stream_.flush();
