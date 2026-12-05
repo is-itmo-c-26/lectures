@@ -1,12 +1,12 @@
-# Примеры к лекции 10
+# Примеры к лекции 11
 
 Сборка из корня репозитория:
 
 ```sh
-cmake -S examples/10-operator-overloading -B /tmp/itmo-lecture-10-build -DCMAKE_CXX_COMPILER=clang++
-cmake --build /tmp/itmo-lecture-10-build
-ctest --test-dir /tmp/itmo-lecture-10-build --output-on-failure
-/tmp/itmo-lecture-10-build/rational-input-use
+cmake -S examples/11-operator-overloading -B /tmp/itmo-lecture-11-build -DCMAKE_CXX_COMPILER=clang++
+cmake --build /tmp/itmo-lecture-11-build
+ctest --test-dir /tmp/itmo-lecture-11-build --output-on-failure
+/tmp/itmo-lecture-11-build/rational-input-use
 ```
 
 Все программы используют C++20 и флаги `-Wall -Wextra -pedantic`. Исключение — `implicit-float-error.cpp`: он намеренно не компилируется и не входит в сборку CMake. Файлы с реализациями отдельных методов связываются с клиентами через библиотеки CMake. `validation.cpp` проверяет ошибки ввода, границы представления дробей, сложение, сравнение, инкремент и запрет копирования владельцев ресурсов.
