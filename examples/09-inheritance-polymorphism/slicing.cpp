@@ -1,15 +1,17 @@
 #include "logger.hpp"
 
 struct DetailedLogger : Logger {
-    void log() const override { std::cout << "DetailedLogger\n"; }
+    void log(std::string_view message) const override {
+        std::cout << "DetailedLogger: " << message << '\n';
+    }
 };
 
 void report_value(Logger logger) {
-    logger.log();
+    logger.log("ready");
 }
 
 void report_reference(const Logger& logger) {
-    logger.log();
+    logger.log("ready");
 }
 
 int main() {

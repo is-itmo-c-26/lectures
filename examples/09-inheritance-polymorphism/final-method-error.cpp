@@ -1,15 +1,14 @@
-#include "logger.hpp"
+class Logger {
+public:
+    virtual void log() const {}
+};
 
 class ConsoleLogger : public Logger {
 public:
-    void log() const final {
-        std::cout << "ConsoleLogger\n";
-    }
+    void log() const override final {}
 };
 
 class ModernLogger : public ConsoleLogger {
 public:
-    void log() const override {
-        std::cout << "ModernLogger\n";
-    }
+    void log() const override {}  // Ошибка: ConsoleLogger::log — final.
 };
