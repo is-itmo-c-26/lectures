@@ -80,10 +80,12 @@ website:
               text: "7. Компилятор и препроцессор"
             - href: lectures/08-oop-abstraction-encapsulation.md
               text: "8. Абстракция и инкапсуляция"
-            - href: lectures/09-inheritance-polymorphism.md
-              text: "9. Наследование и полиморфизм"
-            - href: lectures/10-operator-overloading.md
-              text: "10. Перегрузка операторов"
+            - href: lectures/09-inheritance.md
+              text: "9. Наследование"
+            - href: lectures/10-polymorphism.md
+              text: "10. Полиморфизм"
+            - href: lectures/11-operator-overloading.md
+              text: "11. Перегрузка операторов"
 
 
     - id: articles

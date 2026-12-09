@@ -4,11 +4,11 @@
 
 int main() {
     {
-        FileLogger file{"lecture09.log"};
+        FileLogger file{"lecture10.log"};
         ILogger& logger = file;
         logger.log("written to file");
     }
-    std::ifstream input{"lecture09.log"};
+    std::ifstream input{"lecture10.log"};
     std::string line;
     std::getline(input, line);
     std::cout << line << '\n';
