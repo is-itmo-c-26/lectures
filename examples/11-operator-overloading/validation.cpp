@@ -2,7 +2,7 @@
 #include "rational-io.hpp"
 #include "rational-addition.hpp"
 #include "file-descriptor.hpp"
-#include "foo-ptr.hpp"
+#include "point-ptr.hpp"
 #include "int-array.hpp"
 #include <cassert>
 #include <limits>
@@ -12,8 +12,8 @@
 static_assert(!std::is_convertible_v<Rational, float>);
 static_assert(!std::is_copy_constructible_v<FileDescriptor>);
 static_assert(!std::is_copy_assignable_v<FileDescriptor>);
-static_assert(!std::is_copy_constructible_v<FooPtr>);
-static_assert(!std::is_copy_assignable_v<FooPtr>);
+static_assert(!std::is_copy_constructible_v<PointPtr>);
+static_assert(!std::is_copy_assignable_v<PointPtr>);
 
 int main() {
     const int maximum = std::numeric_limits<int>::max();
@@ -93,9 +93,10 @@ int main() {
     const IntArray& view = array;
     static_assert(std::is_same_v<decltype(view[1]), const int&>);
     assert(view[1] == 42);
-    FooPtr pointer{new Foo};
-    assert(pointer->foo() == 2025 && (*pointer).foo() == 2025);
-    FooPtr empty;
+    const PointPtr pointer{new Point{1, 2}};
+    pointer->x = 10;
+    assert((*pointer).x == 10 && pointer->y == 2);
+    PointPtr empty;
     FileDescriptor source{__FILE__, "r"};
     assert(std::fgetc(static_cast<std::FILE*>(source)) == '#');
     bool open_failed = false;
