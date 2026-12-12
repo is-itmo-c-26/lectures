@@ -12,9 +12,7 @@ public:
     Rational& operator+=(const Rational& rhs);
     Rational& operator++();
     Rational operator++(int);
-    explicit operator float() const {
-        return static_cast<float>(numerator_) / denominator_;
-    }
+    explicit operator float() const;
 
     int numerator() const { return numerator_; }
     int denominator() const { return denominator_; }

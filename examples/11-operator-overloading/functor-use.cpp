@@ -1,7 +1,18 @@
-#include "multiplier.hpp"
 #include <algorithm>
 #include <iostream>
 #include <vector>
+
+class Multiplier {
+public:
+    explicit Multiplier(int factor) : factor_(factor) {}
+
+    int operator()(int value) const {
+        return factor_ * value;
+    }
+
+private:
+    int factor_;
+};
 
 int main() {
     const Multiplier twice{2};
