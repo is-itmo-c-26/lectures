@@ -7,7 +7,8 @@ import sys
 
 expected = {
     "max-overloads": "20\n1/2\n",
-    "max-macro": "20\nabc\n",
+    # The relative order of pointers to separate string literals is unspecified.
+    "max-macro": ("def\n3\n", "abc\n3\n"),
     "max-rational": "1/2\n",
     "max-deduction": "20\n20\n20\n",
     "max-explicit": "20.2\n20.2\n",
@@ -27,6 +28,9 @@ expected = {
     "factorial-use": "120\n",
     "fibonacci-use": "55\n",
     "compile-time-limits": "2432902008176640000\n12200160415121876738\n",
+    "less-c-strings": "true\n",
+    "request-counters": "2 1\n",
+    "ordered-pair": "3 3\n",
 }
 
 build = Path(sys.argv[1]).resolve()
@@ -34,7 +38,8 @@ for name, output in expected.items():
     result = subprocess.run(
         [str(build / name)], capture_output=True, text=True, check=True, timeout=10,
     )
-    assert result.stdout == output, (name, result.stdout, output)
+    allowed_outputs = (output,) if isinstance(output, str) else output
+    assert result.stdout in allowed_outputs, (name, result.stdout, output)
     assert not result.stderr, (name, result.stderr)
 
 print(f"Проверен вывод {len(expected)} программ.")

@@ -22,7 +22,8 @@ foreach(example IN ITEMS
     max-macro max-deduction max-explicit max-strings max-lifetime for-each-use
     pair-use pair-assignment pair-conversion pair-ctad box-use
     array-use std-array-use sort-use default-argument-use factorial-use fibonacci-use
-    compile-time-limits
+    compile-time-limits less-c-strings order-options request-counters
+    optional-transform score-field circle ordered-pair type-pack
 )
     add_executable(${example} ${example}.cpp)
 endforeach()

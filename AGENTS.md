@@ -37,7 +37,8 @@
 - Keep the `include` shortcode on its own line. Display the basename through the `filename` attribute.
 - Keep slide examples short and focused on one idea. Split a long example into several independently understandable files or slides instead of shrinking the code or relying on a large scroll area.
 - Show at most one source file on a slide. Prefer a coherent example in one file; mark an intentionally invalid alternative with a commented-out line and a concrete explanation. When separate files are essential, put them on separate slides.
-- Visible slide text must explain the idea, motivation, constraints, consequences, or a non-obvious language rule. Do not narrate code that students can read directly: omit lists of declared variables, parameter names, calls, and other mechanical restatements. Keep output only when it helps establish the point of the example.
+- Visible slide text must explain the idea, motivation, constraints, consequences, or a non-obvious language rule. Do not narrate code that students can read directly: omit lists of declared variables, parameter names, calls, and other mechanical restatements.
+- Do not show or describe what an example program prints on a slide. Omit expected output blocks, comments with printed results, and prose that gives away the output.
 - Use `code-line-numbers` when highlighting supports the explanation. Reveal.js supports static ranges such as `code-line-numbers="3-7"` and progressive steps such as `code-line-numbers="|3|4-6|8"`.
 
 ## C++ style and validation

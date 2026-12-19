@@ -22,7 +22,7 @@ sidebar: false
 10. [Наследование](lectures/09-inheritance.md)
 11. [Полиморфизм](lectures/10-polymorphism.md)
 12. [Перегрузка операторов](lectures/11-operator-overloading.md)
-13. [Шаблоны классов и функций](lectures/12-templates.md)
+13. [Введение в шаблоны. Шаблоны классов и функций](lectures/12-templates.md)
 
 ## Статьи
 

@@ -87,7 +87,7 @@ website:
             - href: lectures/11-operator-overloading.md
               text: "11. Перегрузка операторов"
             - href: lectures/12-templates.md
-              text: "12. Шаблоны классов и функций"
+              text: "12. Введение в шаблоны. Шаблоны классов и функций"
 
 
     - id: articles

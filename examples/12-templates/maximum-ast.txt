@@ -1,0 +1,6 @@
+template<> const int &maximum<int>(const int &a, const int &b) {
+    return a > b ? a : b;
+}
+template<> const double &maximum<double>(const double &a, const double &b) {
+    return a > b ? a : b;
+}
