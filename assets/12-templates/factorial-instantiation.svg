@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="255" viewBox="0 0 1160 255" role="img" aria-labelledby="title desc">
+  <title id="title">Инстанциация Factorial от 5 до 0</title>
+  <desc id="desc">Зависимости идут от Factorial 5 к специализации Factorial 0. Значения равны 120, 24, 6, 2, 1 и 1 соответственно. Полная специализация Factorial 0 содержит базовый случай.</desc>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L9 5L0 10Z" fill="#526577"/></marker></defs>
+  <g fill="none" stroke="#526577" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M180 110H206"/><path d="M370 110H396"/><path d="M560 110H586"/><path d="M750 110H776"/><path d="M940 110H966"/>
+  </g>
+  <g stroke="#526577" stroke-width="2" fill="#dceef7">
+    <rect x="20" y="80" width="160" height="60" rx="6"/><rect x="210" y="80" width="160" height="60" rx="6"/>
+    <rect x="400" y="80" width="160" height="60" rx="6"/><rect x="590" y="80" width="160" height="60" rx="6"/>
+    <rect x="780" y="80" width="160" height="60" rx="6"/><rect x="970" y="80" width="160" height="60" rx="6" fill="#e3f0df"/>
+  </g>
+  <g font-family="sans-serif" text-anchor="middle" fill="#222">
+    <text x="580" y="35" font-size="25">Для вычисления value нужна предыдущая специализация</text>
+    <g font-size="22"><text x="100" y="118">Factorial&lt;5&gt;</text><text x="290" y="118">Factorial&lt;4&gt;</text><text x="480" y="118">Factorial&lt;3&gt;</text><text x="670" y="118">Factorial&lt;2&gt;</text><text x="860" y="118">Factorial&lt;1&gt;</text><text x="1050" y="118">Factorial&lt;0&gt;</text></g>
+    <g font-size="28" font-weight="bold"><text x="100" y="185">120</text><text x="290" y="185">24</text><text x="480" y="185">6</text><text x="670" y="185">2</text><text x="860" y="185">1</text><text x="1050" y="185">1</text></g>
+    <text x="1050" y="225" font-size="21">базовый случай</text>
+  </g>
+</svg>

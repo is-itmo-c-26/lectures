@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="280" viewBox="0 0 1100 280" role="img" aria-labelledby="title desc">
+  <title id="title">Инстанциация шаблона maximum</title>
+  <desc id="desc">Из определения одного шаблона maximum и аргумента типа получаются специализации maximum для int, double и Rational. Это этап компиляции, а не выбор реализации во время выполнения.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L9 5L0 10Z" fill="#526577"/></marker>
+  </defs>
+  <rect x="360" y="10" width="380" height="72" rx="8" fill="#f4f6f8" stroke="#526577" stroke-width="2"/>
+  <g stroke="#526577" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M455 82L195 185"/><path d="M550 82V185"/><path d="M645 82L905 185"/>
+  </g>
+  <g stroke="#526577" stroke-width="2">
+    <rect x="30" y="190" width="330" height="70" rx="8" fill="#dceef7"/>
+    <rect x="385" y="190" width="330" height="70" rx="8" fill="#e3f0df"/>
+    <rect x="740" y="190" width="330" height="70" rx="8" fill="#fff0d6"/>
+  </g>
+  <g font-family="sans-serif" text-anchor="middle" fill="#222">
+    <text x="550" y="55" font-size="30" font-weight="bold">Шаблон maximum&lt;T&gt;</text>
+    <g font-size="23"><text x="280" y="118">T = int</text><text x="625" y="143">T = double</text><text x="850" y="118">T = Rational</text></g>
+    <g font-size="29"><text x="195" y="235">maximum&lt;int&gt;</text><text x="550" y="235">maximum&lt;double&gt;</text><text x="905" y="235">maximum&lt;Rational&gt;</text></g>
+  </g>
+</svg>

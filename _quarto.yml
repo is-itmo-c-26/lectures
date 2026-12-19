@@ -86,6 +86,8 @@ website:
               text: "10. Полиморфизм"
             - href: lectures/11-operator-overloading.md
               text: "11. Перегрузка операторов"
+            - href: lectures/12-templates.md
+              text: "12. Введение в шаблоны. Шаблоны классов и функций"
 
 
     - id: articles

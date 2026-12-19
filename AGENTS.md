@@ -36,14 +36,17 @@
 
 - Keep the `include` shortcode on its own line. Display the basename through the `filename` attribute.
 - Keep slide examples short and focused on one idea. Split a long example into several independently understandable files or slides instead of shrinking the code or relying on a large scroll area.
+- Show at most one source file on a slide. Prefer a coherent example in one file; mark an intentionally invalid alternative with a commented-out line and a concrete explanation. When separate files are essential, put them on separate slides.
+- Visible slide text must explain the idea, motivation, constraints, consequences, or a non-obvious language rule. Do not narrate code that students can read directly: omit lists of declared variables, parameter names, calls, and other mechanical restatements.
+- Do not show or describe what an example program prints on a slide. Omit expected output blocks, comments with printed results, and prose that gives away the output.
 - Use `code-line-numbers` when highlighting supports the explanation. Reveal.js supports static ranges such as `code-line-numbers="3-7"` and progressive steps such as `code-line-numbers="|3|4-6|8"`.
 
 ## C++ style and validation
 
-- Use C++20 unless a lecture explicitly demonstrates another language version.
+- Use C++23 unless a lecture explicitly demonstrates another language version.
 - Format examples consistently: four-space indentation, opening braces on the same line, and no unused declarations or parameters.
 - Prefer `int main()` unless command-line arguments are actually used.
-- Examples intended to compile must pass Clang with `-std=c++20 -Wall -Wextra -pedantic` without warnings.
+- Examples intended to compile must pass Clang with `-std=c++23 -Wall -Wextra -pedantic` without warnings.
 - If an example intentionally does not compile or intentionally demonstrates undefined or dangerous behavior, explain that fact clearly in the visible slide content and do not present it as a runnable example. Use a concrete explanation of the error or behavior rather than a generic label such as "Опасный пример".
 - After changing an external example:
   1. compile it with Clang using the course flags;
