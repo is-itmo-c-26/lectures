@@ -11,6 +11,7 @@ project:
     - "articles/*.md"
     - "videos/*.md"
     - "livecoding/*.md"
+    - "exam/index.md"
     - "!README.md"
     - "!AGENTS.md"
     - "!template.md"
@@ -45,6 +46,8 @@ website:
         text: Livecoding
       - href: schedule.md
         text: Расписание
+      - href: exam/index.md
+        text: Экзамен
     tools:
       - icon: github
         href: "https://github.com/is-itmo-c-26/lectures"
